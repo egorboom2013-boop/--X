@@ -1,0 +1,13 @@
+
+{
+  "name": "РАКЕТА",
+  "short_name": "РАКЕТА",
+  "description": "Школьный помощник",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "orientation": "portrait",
+  "icons": []
+}
