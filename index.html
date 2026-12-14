@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>РАКЕТА</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#101522;--panel:#1b2435;--accent:#668cff;--text:#fff}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding:20px;transition:.3s}
+body.light{--bg:#f1f3f8;--panel:#fff;--text:#172033}
+body.purple{--bg:#180f27;--panel:#291b3c;--accent:#b36aff}
+body.green{--bg:#071e19;--panel:#12352b;--accent:#36c995}
+header{padding:18px 0}
+h1{font-size:30px;margin:0;color:var(--accent)}
+.sub{opacity:.6;margin-top:7px}
+.card{background:var(--panel);padding:18px;border-radius:18px;margin:15px 0}
+.timer{text-align:center}
+#countdown{font-size:38px;font-weight:bold;color:var(--accent);margin:15px 0}
+button,select,input{border:0;border-radius:10px;padding:12px;background:var(--bg);color:var(--text);font-size:15px}
+button{background:var(--accent);color:white;cursor:pointer;margin:4px}
+input{width:100%;margin:6px 0}
+select{margin:6px 0}
+.lesson{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #8885;gap:8px}
+.lesson small{opacity:.6}
+.delete{background:#d94b59;padding:8px}
+h2{font-size:19px}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{flex:1}
+.section{display:none}
+.section.active{display:block}
+footer{text-align:center;opacity:.5;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 РАКЕТА</h1>
+<div class="sub">Твой школьный помощник</div>
+</header>
+
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('schedule')">Расписание</button>
+<button onclick="show('settings')">Настройки</button>
+</nav>
+
+<section id="home" class="section active">
+<div class="card timer">
+<h2>⏱️ До следующего урока</h2>
+<div id="countdown">--:--:--</div>
+<div id="next">Добавь уроки в расписание</div>
+</div>
+<div class="card">
+<h2>📚 Сегодняшние уроки</h2>
+<div id="today"></div>
+</div>
+</section>
+
+<section id="schedule" class="section">
+<div class="card">
+<h2>➕ Добавить урок</h2>
+<input id="subject" placeholder="Название урока">
+<input id="time" type="time">
+<select id="day">
+<option value="1">Понедельник</option>
+<option value="2">Вторник</option>
+<option value="3">Среда</option>
+<option value="4">Четверг</option>
+<option value="5">Пятница</option>
+<option value="6">Суббота</option>
+<option value="0">Воскресенье</option>
+</select>
+<button onclick="addLesson()">Добавить урок</button>
+</div>
+<div class="card">
+<h2>📖 Все уроки</h2>
+<div id="all"></div>
+</div>
+</section>
+
+<section id="settings" class="section">
+<div class="card">
+<h2>🎨 Оформление</h2>
+<select id="theme" onchange="setTheme(this.value)">
+<option value="">Тёмная тема</option>
+<option value="light">Светлая тема</option>
+<option value="purple">Фиолетовая тема</option>
+<option value="green">Зелёная тема</option>
+</select>
+</div>
+<div class="card">
+<h2>🚀 О приложении</h2>
+РАКЕТА — школьный помощник.
+<br><br>Версия 1.0
+<br>Работает без интернета.
+</div>
+</section>
+
+<footer>РАКЕТА © 2026</footer>
+
+<script>
+let lessons=JSON.parse(localStorage.getItem('lessons')||'[]');
+const days=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+
+function save(){
+ localStorage.setItem('lessons',JSON.stringify(lessons));
+ render();
+}
+function show(id){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ render();
+}
+function addLesson(){
+ let subject=document.getElementById('subject').value.trim();
+ let time=document.getElementById('time').value;
+ let day=Number(document.getElementById('day').value);
+ if(!subject||!time){alert('Заполни название и время!');return;}
+ lessons.push({subject,time,day});
+ lessons.sort((a,b)=>a.time.localeCompare(b.time));
+ document.getElementById('subject').value='';
+ document.getElementById('time').value='';
+ save();
+}
+function removeLesson(i){
+ lessons.splice(i,1);
+ save();
+}
+function render(){
+ let all=document.getElementById('all');
+ let today=document.getElementById('today');
+ all.innerHTML='';
+ today.innerHTML='';
+ lessons.forEach((l,i)=>{
+ let el=document.createElement('div');
+ el.className='lesson';
+ let info=document.createElement('span');
+ info.textContent=days[l.day]+' · '+l.time+' · '+l.subject;
+ let del=document.createElement('button');
+ del.className='delete';
+ del.textContent='Удалить';
+ del.onclick=()=>removeLesson(i);
+ el.append(info,del);
+ all.append(el);
+ if(l.day===new Date().getDay()){
+ let row=document.createElement('div');
+ row.className='lesson';
+ row.textContent=l.time+' — '+l.subject;
+ today.append(row);
+ }
+ });
+ if(!lessons.length) all.textContent='Пока уроков нет.';
+ if(!today.children.length) today.textContent='На сегодня уроков нет.';
+}
+function setTheme(t){
+ document.body.className=t;
+ localStorage.setItem('theme',t);
+}
+setTheme(localStorage.getItem('theme')||'');
+
+function tick(){
+ let now=new Date();
+ let upcoming=lessons.filter(l=>{
+ let [h,m]=l.time.split(':').map(Number);
+ let d=new Date();
+ d.setHours(h,m,0,0);
+ return l.day===now.getDay()&&d>now;
+ }).sort((a,b)=>a.time.localeCompare(b.time))[0];
+
+ if(!upcoming){
+ document.getElementById('countdown').textContent='--:--:--';
+ document.getElementById('next').textContent='Больше уроков сегодня нет';
+ return;
+ }
+ let [h,m]=upcoming.time.split(':').map(Number);
+ let target=new Date();
+ target.setHours(h,m,0,0);
+ let diff=Math.max(0,target-now);
+ let hours=Math.floor(diff/3600000);
+ let minutes=Math.floor(diff%3600000/60000);
+ let seconds=Math.floor(diff%60000/1000);
+ document.getElementById('countdown').textContent=
+ [hours,minutes,seconds].map(x=>String(x).padStart(2,'0')).join(':');
+ document.getElementById('next').textContent='Следующий урок: '+upcoming.subject;
+}
+render();
+tick();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
