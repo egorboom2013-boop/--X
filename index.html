@@ -187,6 +187,12 @@ function tick(){
 render();
 tick();
 setInterval(tick,1000);
-</script>
+</script> 
+ 
+ <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js');
+}
+ </script>
 </body>
 </html>
